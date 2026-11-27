@@ -7,6 +7,7 @@ import Creditos from './src/components/Creditos'
 import Carregando from './src/components/Carregando'
 import ListaFilmes from './src/components/ListaFilmes'
 import Busca from './src/components/Busca'
+import DetalhesFilme from './src/components/DetalhesFilme'
 
 import backendClient from './src/utils/backendClient'
 
@@ -19,6 +20,7 @@ export default function App() {
   const [termoBuscado, setTermoBuscado] = useState('');
   const [resultados, setResultados] = useState(null);
   const [pedidoDeBusca, setPedidoDeBusca] = useState(null);
+  const [filmeSelecionado, setFilmeSelecionado] = useState(null);
 
   function buscarFilmes() {
     setPedidoDeBusca({ texto: termo });
@@ -33,7 +35,11 @@ export default function App() {
 
   function exibirFilmes() {
     if (resultados === null) {
-      return <ListaFilmes titulo="Em alta nesta semana" filmes={emAlta} />;
+      return <ListaFilmes 
+        titulo="Em alta nesta semana"
+        filmes={emAlta}
+        onSelecionar={setFilmeSelecionado} 
+      />;
     }
 
     if (resultados.length === 0) {
@@ -44,6 +50,7 @@ export default function App() {
       <ListaFilmes
         titulo={`Resultados para “${termoBuscado}”`}
         filmes={resultados}
+        onSelecionar={setFilmeSelecionado}
       />
     );
   }
@@ -121,17 +128,26 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <SafeAreaView style={styles.tela}>
-        <Cabecalho/>
-        <Busca
-          termo={termo}
-          onTermoAlterado={setTermo}
-          onBuscar={buscarFilmes}
-          onLimpar={limparBusca}
-        />
-        <View style={styles.areaFilmes}>
-          {conteudo}
-        </View>
-        <Creditos/>
+        {filmeSelecionado === null ? (
+          <>
+            <Cabecalho/>
+            <Busca
+              termo={termo}
+              onTermoAlterado={setTermo}
+              onBuscar={buscarFilmes}
+              onLimpar={limparBusca}
+            />
+            <View style={styles.areaFilmes}>
+              {conteudo}
+            </View>
+            <Creditos/>
+          </>
+          ):(
+            <DetalhesFilme
+              id={filmeSelecionado}
+              onVoltar={() => setFilmeSelecionado(null)}
+            />
+        )}
       </SafeAreaView>
     </SafeAreaProvider>
   );

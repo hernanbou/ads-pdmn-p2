@@ -1,9 +1,12 @@
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View, Pressable } from 'react-native';
 import { formatarNota } from '../utils/formatacao';
 
-export default function CartaoFilme({ titulo, ano, nota, poster }) {
+export default function CartaoFilme({ titulo, ano, nota, poster, onSelecionar }) {
   return (
-    <View style={styles.cartao}>
+    <Pressable 
+      style={styles.cartao}
+      onPress={onSelecionar}
+      >
       {poster === null ? (
         <View style={[styles.poster, styles.semPoster]}>
           <Text style={styles.textoSemPoster}>Sem pôster</Text>
@@ -19,7 +22,7 @@ export default function CartaoFilme({ titulo, ano, nota, poster }) {
         {ano != null && <Text style={styles.detalhe}>{ano}</Text>}
         <Text style={styles.detalhe}>{formatarNota(nota)}</Text>
       </View>
-    </View>
+    </Pressable>
   );
 }
 
@@ -27,8 +30,11 @@ const styles = StyleSheet.create({
   cartao: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 8,
-    borderColor: '#526174'
+    borderWidth: 1,
+    borderColor: '#526174',
+    borderRadius: 6,
+    marginBottom: 8,
+    padding: 8
   },
   poster: {
     width: 70,
