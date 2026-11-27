@@ -25,6 +25,17 @@ function simplificarFilme(filme) {
   }
 }
 
+function simplificarProvedores(lista) {
+    if(!Array.isArray(lista)) {
+        return[]
+    }
+
+    return lista.map((provedor) => ({
+        nome: provedor.provider_name,
+        logo: `https://image.tmdb.org/t/p/w92${provedor.logo_path}`
+    }))
+}
+
 app.use(cors())
 app.use(express.json())
 
@@ -46,7 +57,7 @@ app.get('/em-alta', async(req, res) => {
     }
 })
 
-app.get('/filmes', async (req, res) => {
+app.get('/filmes', async(req, res) => {
     const busca = req.query.busca
 
     if (typeof busca !== 'string' || busca.trim() === '') {
@@ -72,6 +83,53 @@ app.get('/filmes', async (req, res) => {
         console.error(erro.message)
         res.status(502).json({
             mensagem: "Não foi possível consultar o catálogo de filmes."
+        })
+    }
+})
+
+app.get('/filme', async (req,res) => {
+    const id = req.query.id
+
+    if(!id) {
+        return res.status(400).json({
+            mensagem: "Informe o id do filme."
+        })
+    }
+
+    try {
+        const resposta = await tmdbClient.get(`/movie/${id}`, {
+            params:{append_to_response: 'watch/providers'}
+        })
+
+        const filme = resposta.data
+        const brasil = filme['watch/providers']?.results?.BR
+
+        return res.json({
+            ...simplificarFilme(filme),
+            duracao: filme.runtime || null,
+            generos: (filme.genres || []).map((genero) => genero.name),
+            sinopse: filme.overview || null,
+            fundo: filme.backdrop_path
+                ? `https://image.tmdb.org/t/p/w780${filme.backdrop_path}`
+                : null,
+            ondeAssistir:{
+                assinatura: simplificarProvedores(brasil?.flatrate),
+                aluguel: simplificarProvedores(brasil?.rent),
+                compra: simplificarProvedores(brasil?.buy)
+            }
+        })
+    } catch(erro) {
+        const status = erro.response?.status
+
+        if (status === 404) {
+            return res.status(404).json({
+                mensagem: "Filme não encontrado."
+            })
+        }
+
+        console.error("Falha ao consultar a API: ", status ?? erro.code ?? "sem resposta HTTP")
+        return res.status(502).json({
+            mensagem: "Não foi possivel consultar o catálogo de filmes."
         })
     }
 })
