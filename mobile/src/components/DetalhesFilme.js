@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 
 import Carregando from './Carregando';
+import Provedores from './Provedores';
 
 import backendClient from '../utils/backendClient';
 import { formatarDuracao, formatarNota } from '../utils/formatacao';
@@ -99,9 +100,42 @@ export default function DetalhesFilme({ id, onVoltar }) {
           <Text style={styles.nota}>{formatarNota(filme.nota)}</Text>
 
           <Text style={styles.tituloSecao}>Sinopse</Text>
-          <Text style={styles.sinopse}>
+          <Text style={styles.texto}>
             {filme.sinopse ?? 'Sinopse indisponível.'}
           </Text>
+
+          <View style={styles.secaoOndeAssistir}>
+            <Text style={styles.tituloOndeAssistir}>
+              Onde assistir no Brasil
+            </Text>
+
+            {filme.ondeAssistir.assinatura.length === 0 &&
+              filme.ondeAssistir.aluguel.length === 0 &&
+              filme.ondeAssistir.compra.length === 0 && (
+                <Text style={styles.texto}>
+                  Este filme não está disponível em nenhum serviço no Brasil no momento.
+                </Text>
+              )}
+
+            <Provedores
+              titulo="Assinatura"
+              provedores={filme.ondeAssistir.assinatura}
+            />
+
+            <Provedores
+              titulo="Aluguel"
+              provedores={filme.ondeAssistir.aluguel}
+            />
+
+            <Provedores
+              titulo="Compra"
+              provedores={filme.ondeAssistir.compra}
+            />
+
+            <Text style={styles.creditoJustWatch}>
+              Dados de disponibilidade: JustWatch
+            </Text>
+          </View>
         </View>
       </ScrollView>
     );
@@ -177,7 +211,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: '#F2F5F6',
   },
-  sinopse: {
+  texto: {
     fontSize: 16,
     lineHeight: 23,
     color: '#928E85',
@@ -185,5 +219,20 @@ const styles = StyleSheet.create({
   erro: {
     padding: 16,
     color: '#FF746C',
+  },
+  secaoOndeAssistir: {
+    marginTop: 16,
+  },
+  tituloOndeAssistir: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    marginBottom: 4,
+    color: '#F2F5F6',
+  },
+  creditoJustWatch: {
+    marginTop: 12,
+    fontSize: 11,
+    fontStyle: 'italic',
+    color: '#526174',
   },
 });
